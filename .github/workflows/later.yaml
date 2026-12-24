@@ -1,0 +1,21 @@
+# Added after the event policies, to see which events still start it.
+name: later
+on:
+  pull_request_target:
+  pull_request:
+  push:
+  create:
+  delete:
+  issues:
+  label:
+  status:
+  deployment:
+  release:
+  workflow_dispatch:
+  repository_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+permissions: {}
+jobs:
+  later:
+    uses: ./.github/workflows/called.yml

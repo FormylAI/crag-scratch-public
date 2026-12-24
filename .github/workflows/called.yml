@@ -1,0 +1,9 @@
+name: called
+on: workflow_call
+permissions: {}
+jobs:
+  called:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "ran"
