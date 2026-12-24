@@ -1,0 +1,36 @@
+# A stand-in for a review tool. It never checks out or runs a pull request's code. It prints which event started it, and
+# posts a status with a fixed name. The result is "failure" if the pull request's title contains "fail".
+name: stand-in
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: [harmless]
+    types: [completed]
+permissions: {}
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+      pull-requests: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          FROM: ${{ github.event.workflow_run.event }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          printf 'event=%s number=%s head=%s from=%s branch=%s sha=%s ref=%s\n' "$EVENT" "$NUMBER" "$HEAD" "$FROM" "$BRANCH" "$GITHUB_SHA" "$GITHUB_REF"
+          state=success
+          if [ -n "$NUMBER" ]; then
+            title=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .title)
+            HEAD=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha)
+            case "$title" in *fail*) state=failure ;; esac
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD" -f state="$state" -f context="stand-in (main)" -f description="from $EVENT" --jq '.state'

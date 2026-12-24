@@ -1,0 +1,13 @@
+# Does nothing. That it ran starts stand-in.yml.
+name: harmless
+on:
+  pull_request_review:
+    types: [submitted]
+  merge_group:
+permissions: {}
+jobs:
+  nothing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: "true"

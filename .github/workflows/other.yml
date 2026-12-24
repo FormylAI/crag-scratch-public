@@ -1,0 +1,10 @@
+# A second workflow for the same event, to see whether a policy for one file also allows others.
+name: other
+on: pull_request_target
+permissions: {}
+jobs:
+  other:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "other ran"
