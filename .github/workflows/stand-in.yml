@@ -17,16 +17,24 @@ jobs:
     permissions:
       statuses: write
       pull-requests: read
+      contents: read
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
           NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
           FROM: ${{ github.event.workflow_run.event }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           printf 'event=%s number=%s head=%s from=%s branch=%s sha=%s ref=%s\n' "$EVENT" "$NUMBER" "$HEAD" "$FROM" "$BRANCH" "$GITHUB_SHA" "$GITHUB_REF"
+          if [ -n "$SOURCE" ]; then
+            echo "AUTHOR: $AUTHOR ($ASSOCIATION) FROM: $SOURCE"
+            echo "ACTIVITY: $(gh api "repos/$SOURCE/activity?per_page=3" --jq '[.[]|[.activity_type,.actor.login,.after[0:8]]]' 2>&1 | tr '\n' ' ')"
+          fi
           state=success
           if [ -n "$NUMBER" ]; then
             title=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .title)
